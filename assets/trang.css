@@ -265,3 +265,16 @@ html[lang="ja"] .svc-g { letter-spacing: .04em; }
 
 .addons .ad-free { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; color: var(--ink); font-weight: 700; font-size: 15px; }
 .addons .ad-free svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--violet); }
+
+@media (min-width: 861px) {
+  .samples:has(> .sample:only-child) { grid-template-columns: 1fr; max-width: none; }
+  .sample:only-child { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .sample:only-child .art { position: relative; aspect-ratio: auto; min-height: 380px; border-bottom: 0; border-right: 1px solid var(--ink-line); }
+  .sample:only-child .art img { position: absolute; inset: 0; }
+  .sample:only-child .body { padding: 36px; justify-content: center; }
+  .sample:only-child .go { margin-top: 8px; }
+}
+.sample h3 { text-wrap: balance; }
+.sample p { text-wrap: pretty; }
+html[lang="ja"] .sample h3 { text-wrap: wrap; }
+html[lang="ja"] .sample h3, html[lang="ja"] #mau h2 { word-break: auto-phrase; }
