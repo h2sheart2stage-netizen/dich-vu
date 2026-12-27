@@ -4,7 +4,7 @@
   const ctx = cv.getContext('2d');
   const giamChuyenDong = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const MAU = { ink: [20, 20, 20], paper: [242, 240, 233], violet: [113, 65, 255], acid: [223, 255, 0] };
+  const MAU = { ink: [17, 20, 24], paper: [244, 241, 234], do: [226, 43, 50], vang: [248, 178, 20] };
   const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
   const tron = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
@@ -54,33 +54,48 @@
       oLed.push({ p: [[a, y, c], [b, y, c], [b, y, d], [a, y, d]], i, j, cot, hang, loai });
     }
   };
-  mangLed(-4.5, 4.5, 1.3, 6.2, 6.34, 18, 10, 'chinh');
+  mangLed(-4.5, 4.5, 1.3, 6.2, 6.34, 36, 20, 'chinh');
   mangLed(-6.8, -5.4, 1.7, 5.7, 5.49, 3, 8, 'canh');
   mangLed(5.4, 6.8, 1.7, 5.7, 5.49, 3, 8, 'canh');
 
-  const trongAperture = (i, j) => {
-    const ax = (i - 4 + 0.5) * 20, ay = (j + 0.5) * 20;
-    if (ax < 0 || ax > 200) return false;
-    const giua = ay > 40 && ay < 160;
-    if (ax < 78) return !(ax > 40 && giua);
-    if (ax > 122) return !(ax < 160 && giua);
-    return false;
-  };
+  const GHE = [
+    '....................................',
+    '...............######...............',
+    '............###############.........',
+    '..........#################.........',
+    '.........##################.........',
+    '.........##################.........',
+    '.........###############............',
+    '............##########..............',
+    '..........................#.........',
+    '........................###.........',
+    '.........######......######.........',
+    '........####################........',
+    '........###############.####........',
+    '........####..########..####........',
+    '........####......####...###........',
+    '........####.......###...###........',
+    '........####.......###...##.........',
+    '...................###..............',
+    '...................###..............',
+    '....................................',
+  ];
+  const trongGhe = (i, j) => GHE[19 - j][i] === '#';
 
   const mauLed = (o, t) => {
     const u = (o.i + 0.5) / o.cot, v = (o.j + 0.5) / o.hang;
     const song = 0.5 + 0.5 * Math.sin(u * 7 - t * 1.4 + v * 2.2);
     const quet = Math.max(0, 1 - Math.abs(((t * 0.22) % 1.6) - 0.3 - u) * 7);
-    if (o.loai === 'chinh' && trongAperture(o.i, o.j)) {
+    if (o.loai === 'chinh' && trongGhe(o.i, o.j)) {
       const nhip = 0.82 + 0.18 * Math.sin(t * 2.1);
-      return tron(MAU.acid, MAU.paper, quet * 0.5).map((c) => c * nhip);
+      return tron(MAU.do, MAU.paper, quet * 0.35).map((c) => c * nhip);
     }
     if (o.loai === 'canh') {
       const len = 0.5 + 0.5 * Math.sin(v * 9 - t * 2.4);
-      return tron([40, 22, 110], MAU.violet, len * 0.9);
+      return tron([84, 12, 18], MAU.do, len * 0.9);
     }
-    const nen = tron([34, 20, 92], MAU.violet, song * 0.75);
-    return tron(nen, MAU.acid, quet * 0.28);
+    const nen = tron([196, 128, 12], MAU.vang, song);
+    return tron(nen, MAU.paper, quet * 0.4);
   };
 
   const khanGia = [];
@@ -195,7 +210,7 @@
 
     for (const o of oLed) {
       const pts = o.p.map(chieu);
-      const sau = (pts[0][2] + pts[2][2]) / 2 - 0.08;
+      const sau = (pts[0][2] + pts[2][2]) / 2 - (o.loai === 'chinh' ? 0.4 : 0.08);
       const mau = mauLed(o, t);
       ds.push({ sau, ve() { veDa(pts); ctx.fillStyle = rgb(mau); ctx.fill(); } });
     }
@@ -217,14 +232,14 @@
     ctx.globalCompositeOperation = 'lighter';
     DEN.forEach((x, i) => {
       const pha = i * 1.7;
-      const mau = i % 2 ? MAU.violet : MAU.acid;
+      const mau = i % 2 ? MAU.do : MAU.vang;
       const dich = [x * 0.45 + 2.6 * Math.sin(t * 0.45 + pha), 2.2 + 2.4 * Math.sin(t * 0.33 + pha * 1.3) - (i % 3 === 0 ? 3.5 : 0), i % 3 === 0 ? 0 : 1.2];
       const A = chieu([x, 0.3, 7.1]), B = chieu(dich);
       const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1;
       const rong = (1.0 * tieuCu) / B[2];
       const nx = (-dy / l) * rong, ny = (dx / l) * rong;
       const g = ctx.createLinearGradient(A[0], A[1], B[0], B[1]);
-      g.addColorStop(0, rgb(mau, 0.34)); g.addColorStop(1, rgb(mau, 0.04));
+      g.addColorStop(0, rgb(mau, 0.24)); g.addColorStop(1, rgb(mau, 0.04));
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0] + nx, B[1] + ny); ctx.lineTo(B[0] - nx, B[1] - ny); ctx.closePath(); ctx.fill();
       ctx.fillStyle = rgb(mau, 0.16);
